@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=CanoMind
+Comment=Mind map, diagram and Gantt editor
+Exec=canomind %U
+Icon=io.github.canomorph.canomind
+Terminal=false
+Categories=Office;Graphics;
+StartupWMClass=canomind

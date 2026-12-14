@@ -66,7 +66,7 @@ export function AboutModal() {
     <div className="modal" onClick={() => S.toggle("aboutOpen", false)}>
       <div className="dialog about" style={{ position: "relative" }} onClick={(e) => e.stopPropagation()}>
         <button className="iconbtn mclose" onClick={() => S.toggle("aboutOpen", false)}><Icon name="close" size={14} /></button>
-        <div>Canomorph Creative</div><button className="glink" onClick={() => openLink("https://github.com/canomorph/canomind")}>GitHub</button><b>Canomind</b><div>{t("about.ver")} 1.0.0</div>
+        <div>Canomorph Creative</div><button className="glink" onClick={() => openLink("https://github.com/canomorph/canomind")}>GitHub</button><b>Canomind</b><div>{t("about.ver")} 1.1.0</div>
       </div>
     </div>
   );

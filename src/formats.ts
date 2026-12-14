@@ -16,11 +16,19 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export async function exportXMind(tb: Tab) {
   const topic = (n: Tree): any => ({ id: uid(), class: "topic", title: n.t, ...(n.c.length ? { children: { attached: n.c.map(topic) } } : {}) });
   const sheets = pagesOf(tb).map((p) => ({ id: uid(), class: "sheet", title: p.name, rootTopic: topic(treeOf(p.doc, p.name)) }));
-  const z = new JSZip(); z.file("content.json", JSON.stringify(sheets)); z.file("metadata.json", JSON.stringify({ creator: { name: "CanoMind", version: "1.0.0" } })); z.file("manifest.json", JSON.stringify({ "file-entries": { "content.json": {}, "metadata.json": {} } }));
+  const z = new JSZip(); z.file("content.json", JSON.stringify(sheets)); z.file("metadata.json", JSON.stringify({ creator: { name: "CanoMind", version: "1.1.0" } })); z.file("manifest.json", JSON.stringify({ "file-entries": { "content.json": {}, "metadata.json": {} } }));
   return z.generateAsync({ type: "uint8array" });
 }
 export async function importXMind(z: JSZip): Promise<{ name: string; doc: Doc }[]> {
-  const j = z.file("content.json"); if (!j) throw new Error("content.json not found (old XMind format is not supported)");
+  const j = z.file("content.json");
+  if (!j) { // XMind 8 / older files keep their data in content.xml
+    const x = z.file("content.xml"); if (!x) throw new Error("content.json or content.xml not found (not a valid XMind file)");
+    const xml = new DOMParser().parseFromString(await x.async("string"), "application/xml"); if (xml.querySelector("parsererror")) throw new Error("content.xml could not be read");
+    const kids = (e: Element, name: string) => Array.from(e.children).filter((c) => c.localName === name);
+    const xconv = (t: Element): Tree => ({ t: (kids(t, "title")[0]?.textContent ?? "").trim(), c: kids(t, "children").flatMap((ch) => kids(ch, "topics").filter((g) => (g.getAttribute("type") ?? "attached") === "attached").flatMap((g) => kids(g, "topic").map(xconv))) });
+    const out = kids(xml.documentElement, "sheet").map((s, i) => ({ s, i, root: kids(s, "topic")[0] })).filter((o) => o.root).map((o) => ({ name: (kids(o.s, "title")[0]?.textContent ?? "").trim() || `Page-${o.i + 1}`, doc: autoPage(treeToDoc(xconv(o.root))) }));
+    if (!out.length) throw new Error("no sheets found in content.xml"); return out;
+  }
   const conv = (n: any): Tree => ({ t: n.title || "", c: (n.children?.attached || []).map(conv) });
   return JSON.parse(await j.async("string")).map((s: any, i: number) => ({ name: s.title || `Page-${i + 1}`, doc: autoPage(treeToDoc(conv(s.rootTopic))) }));
 }

@@ -1,0 +1,26 @@
+name: canomind
+base: core24
+summary: CanoMind mind map and diagram editor
+description: |
+  Mind map, diagram, Gantt and to-do editor for the desktop.
+grade: stable
+confinement: strict
+adopt-info: canomind
+apps:
+  canomind:
+    command: usr/bin/canomind
+    desktop: usr/share/applications/canomind.desktop
+    extensions: [gnome]
+    plugs: [network]
+parts:
+  canomind:
+    plugin: dump
+    source: snap-payload
+    override-pull: |
+      craftctl default
+      craftctl set version="$(cat $CRAFT_PART_SRC/version.txt)"
+    stage-packages:
+      - libwebkit2gtk-4.1-0
+      - libayatana-appindicator3-1
+      - librsvg2-2
+      - libxdo3
