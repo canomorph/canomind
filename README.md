@@ -29,9 +29,9 @@ Pick the installer that matches your operating system. Each release ships with t
 
 | Platform | Architecture | Format | Download |
 |---|---|---|---|
-| Windows | x64 | MSI | [Download](https://github.com/canomorph/canomind/releases) |
-| macOS | Not specified | PKG installer | [Download](https://github.com/canomorph/canomind/releases) |
-| Linux | x64 | AppImage | [Download](https://github.com/canomorph/canomind/releases) |
+| Windows | x64 | MSI,EXE | [Download](https://github.com/canomorph/canomind/releases) |
+| macOS | ... | PKG, DMG  | [Download](https://github.com/canomorph/canomind/releases) |
+| Linux | x64 | AppImage, RPM, DEB | [Download](https://github.com/canomorph/canomind/releases) |
 
 ---
 ## Screenshots
